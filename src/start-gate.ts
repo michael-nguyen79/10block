@@ -31,7 +31,7 @@ export function createStartGate(onStart: () => void): HTMLElement {
   const rules = document.createElement('a');
   rules.className = 'start-gate__rules';
   rules.textContent = 'Rules';
-  rules.href = '/rules.html';
+  rules.href = `${import.meta.env.BASE_URL}rules.html`;
   rules.target = '_blank';
   rules.rel = 'noopener';
 

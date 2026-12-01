@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "10block",
+  "outputDir": "dist",
+  "entrypoint": "index.html",
+  "saveSchemaVersion": 1
+}

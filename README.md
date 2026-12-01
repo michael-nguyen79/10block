@@ -93,6 +93,12 @@ To set up your own deploy:
 
 Cloudflare serves the static files (HTML, JS, CSS, MP3s, icons) on a global CDN with HTTPS by default — everything a PWA's service worker needs. A custom domain can be added later in the project's Cloudflare settings.
 
+### Funny Games release builds
+
+Set `RELEASE_ID` to the commit SHA, workflow run ID, and run attempt joined with hyphens. Build with `GAME_BASE_PATH="/releases/${RELEASE_ID}/" npm run build` and serve the contents of `dist/` under that exact prefix. Open `/releases/<release-id>/index.html` on the game host.
+
+A PWA added to the home screen from a release will keep opening that release. To install a newer one, open it from the portal and add it to the home screen again.
+
 ### CI / CD
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) has two jobs:

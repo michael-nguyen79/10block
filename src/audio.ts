@@ -75,7 +75,7 @@ export function createAudio(): AudioApi {
   const buffers = new Map<EventKey, AudioBuffer>();
 
   for (const name of EVENT_KEYS) {
-    fetch(`/sounds/${name}.mp3`)
+    fetch(`${import.meta.env.BASE_URL}sounds/${name}.mp3`)
       .then((r) => r.arrayBuffer())
       .then((data) => ctx.decodeAudioData(data))
       .then((decoded) => {
