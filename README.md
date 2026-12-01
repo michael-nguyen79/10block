@@ -77,32 +77,13 @@ Why this approach: the codebase has stayed under ~2 000 lines of source through 
 
 ## Deployment
 
-10Block deploys on **Cloudflare Pages** at [10block.pages.dev](https://10block.pages.dev), via GitHub Actions (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+Funny Games hosts this game as a complete immutable R2 release at `10block.funnygames.dpdns.org/releases/<release-id>/index.html`, embedded at [Funny Games](https://funnygames.dpdns.org/game/10block/).
 
-Deployment is driven entirely from GitHub Actions — Cloudflare's own Git-connected build is **not** used (its unified Workers-Builds flow is awkward for static Pages sites and its auto-generated build token is Workers-scoped, not Pages-scoped). The Cloudflare project is a plain **Direct Upload** Pages project; GitHub Actions pushes to it with `wrangler pages deploy`.
+GitHub Actions checks the source, builds once with `GAME_RELEASE_ID` and `GAME_BASE_PATH`, packages the exact output and smoke-tests nested object hosting. A trusted push to `main` uploads with a credential restricted to `fg-game-10block-prod`. Public browser verification runs separately from credential-bearing jobs; only then is the ready receipt created. The portal catalog promotes a verified release independently.
 
-To set up your own deploy:
+The `production` GitHub environment holds `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; the account ID is a repository variable. The previous Pages deploy job is removed. Existing Pages installations use their old origin and keep separate local saves; this change does not migrate that data.
 
-1. Push the repo to GitHub.
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Upload assets** (the *non*-Git path). Name the project `10block`, production branch `main`. Do one manual upload of a `dist/` build to establish the project.
-3. Create a Cloudflare API token scoped to **Account · Cloudflare Pages · Edit**.
-4. Add two GitHub repository secrets:
-   - `CLOUDFLARE_API_TOKEN` — the token from step 3
-   - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
-5. Push to `main`. The `deploy` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs after the test job passes and ships `dist/`.
-
-Cloudflare serves the static files (HTML, JS, CSS, MP3s, icons) on a global CDN with HTTPS by default — everything a PWA's service worker needs. A custom domain can be added later in the project's Cloudflare settings.
-
-### CI / CD
-
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) has two jobs:
-
-- **test** — type-check + 288 unit tests + production build, on every push and PR.
-- **deploy** — runs only on push to `main`, only after `test` is green; builds and `wrangler pages deploy dist`. Tests gate the deploy.
-
-### Supply-chain note for CI / production
-
-The committed `.npmrc` caps installs to versions published before a fixed date (currently `2026-04-15`). GitHub Actions honours the same cutoff via the committed `package-lock.json` (`npm ci`). Before adding or upgrading dependencies, run `npm run refresh-npm-min-age` locally so the cutoff rolls forward to *today minus 30 days*, then commit the updated `.npmrc` + lockfile.
+Offline artifacts and service workers are scoped to the release directory. A PWA installed from a release stays pinned; changing the portal catalog does not upgrade an installed shortcut. Old releases are retained for rollback and existing installations.
 
 ## Privacy
 
@@ -115,3 +96,7 @@ The committed `.npmrc` caps installs to versions published before a fixed date (
 ## Acknowledgements
 
 Inspired by the gameplay of *Block Blast*, *1010!*, and *Wood Block Puzzle*. None of those projects are affiliated with this one; 10Block is an independent open-source implementation.
+
+## Funny Games release channel
+
+The `R2 release` workflow checks and builds the game once, freezes its exact release prefix, smoke-tests an object-store-style server, and uploads the artifact. Only a trusted default-branch push publishes to the game-specific R2 bucket. Production AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY secrets are environment-scoped to one bucket. Uploads do not automatically promote the portal catalog; review and pin the ready receipt in the control repository. Complete versioned entrypoints end in `index.html`; old releases are retained for rollback and installed PWAs.
